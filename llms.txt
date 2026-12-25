@@ -1,0 +1,60 @@
+# Quantocos
+
+> Quantocos Holdings India Pvt Ltd is a Hyderabad-based group of capability businesses for enterprises that run people and AI side by side. Operating rule: own the standards, own the adapters, own the experience; rent everything else that can be safely rented.
+## The group
+- [Global Cloud Capability Center](https://quantocos.com/gc3/): Dedicated creative, digital and strategy pods that work as your own team, from Hyderabad to the world.
+- [Pixerio Studio](https://quantocos.com/company/pixerio/): Brand, content and motion studio for companies that publish every day.
+- [QRL Research Labs](https://quantocos.com/company/qrl/): Applied research in AI, vision and agents that feeds every product we build.
+- [CECL Academy](https://quantocos.com/company/cecl/): Practical programmes that make teams fluent in AI-era work.
+
+## GC³ pods (monthly, USD)
+- Creative: $3,000/mo — Design and content for teams that publish weekly.
+- Digital: $6,000/mo — Build and run websites, apps and integrations.
+- Strategy: $9,000/mo — Senior thinking that turns into shipped work.
+- Custom: Scoped — Multi-pod centers built around your operating model.
+
+## GC³ credits and pilot
+- One credit is $25 of published catalogue work. Pools: Creative 120, Digital 240, Strategy 360 credits a month.
+- [Pilot Sprint](https://quantocos.com/gc3/pilot/): $1,500 for 60 credits over 14 days, credited against the first month if you subscribe within 14 days.
+- [Credit calculator](https://quantocos.com/gc3/calculator/) · [How it works](https://quantocos.com/gc3/how-it-works/) · [Compare](https://quantocos.com/gc3/compare/) · [Trust](https://quantocos.com/trust/) · [Questions](https://quantocos.com/faq/) · [Book](https://quantocos.com/book/)
+
+## Capabilities
+- [Creative](https://quantocos.com/capabilities/creative/): Brand systems, campaigns and content made by a studio that ships every week.
+- [Development](https://quantocos.com/capabilities/development/): Web platforms, apps and integrations engineered to last past launch.
+- [Technology](https://quantocos.com/capabilities/technology/): Cloud, data and AI that make your people faster rather than smaller.
+- [Strategy](https://quantocos.com/capabilities/strategy/): Clear decisions on where to build, where to buy and where to rent.
+
+## Solutions
+- [AI-augmented workforce](https://quantocos.com/solutions/ai-augmented-workforce/): Teams paired with copilots and agents, with people in charge.
+- [Computer vision](https://quantocos.com/solutions/computer-vision/): Cameras that count, inspect and alert in real time.
+- [Data foundations](https://quantocos.com/solutions/data-foundations/): One trusted layer for reporting, AI and decisions.
+- [Global capability centers](https://quantocos.com/solutions/global-capability-centers/): Your own offshore team, built and run by us.
+- [Intelligent automation](https://quantocos.com/solutions/intelligent-automation/): Repetitive work moved to systems; judgement stays human.
+- [Customer experience](https://quantocos.com/solutions/customer-experience/): Journeys that feel personal at enterprise scale.
+
+## Industries
+- [Manufacturing](https://quantocos.com/industries/manufacturing/): Vision-led quality, connected plants and frontline teams that see more.
+- [Healthcare & life sciences](https://quantocos.com/industries/healthcare/): Clinical data, imaging workflows and calmer patient journeys.
+- [Banking & financial services](https://quantocos.com/industries/financial-services/): Onboarding, risk and operations rebuilt around trusted data.
+- [Retail & consumer](https://quantocos.com/industries/retail/): Content at speed, commerce that converts, stores that sense.
+- [Transport & logistics](https://quantocos.com/industries/logistics/): Yard, fleet and warehouse visibility from camera to dashboard.
+- [Energy & utilities](https://quantocos.com/industries/energy/): Asset monitoring and field crews with intelligence in hand.
+
+## Products (early access 2027)
+- [APARA](https://quantocos.com/products/apara/): Cloud platform. The cloud layer every Quantocos platform runs on: secure, observable, sovereign-ready.
+- [Artus](https://quantocos.com/products/artus/): Ecosystem OS. One operating system for partners, vendors and internal teams.
+- [April](https://quantocos.com/products/april/): Agent orchestration. Coordinate AI agents with approvals, memory and audit trails.
+- [Pulsar](https://quantocos.com/products/pulsar/): Marketing & sales. Campaigns, content and pipeline in one feedback loop.
+- [Qore](https://quantocos.com/products/qore/): Knowledge. Company knowledge that answers, cites and stays current.
+- [GC³ Portal](https://quantocos.com/products/gc3-portal/): Client delivery. Briefs, sprints, approvals and assets for every GC³ pod.
+
+## FAQ
+- What is Quantocos? Quantocos Holdings India Pvt Ltd is a Hyderabad-based group that builds capability for enterprises: dedicated delivery pods (GC³), a creative studio (Pixerio), an applied research lab (QRL) and an academy (CECL), backed by its own platforms.
+- What is GC³? GC³, the Global Cloud Capability Center, gives you a dedicated pod of creative, digital or strategy specialists that works as an extension of your team on a monthly subscription.
+- How do you use AI in delivery? Every pod works with AI copilots and agents for research, production and QA. People set direction, review every output and own the result.
+- Which industries do you work with? Manufacturing, healthcare, financial services, retail, logistics and energy, plus growth-stage companies that need enterprise-grade delivery.
+- How quickly can we start? Most engagements start with a short discovery call, followed by a scoped pod proposal. Pods are typically mobilised within days of sign-off.
+
+## Contact
+- https://quantocos.com/contact/
+- hello@quantocos.example
