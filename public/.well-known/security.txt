@@ -1,0 +1,4 @@
+Contact: mailto:security@quantocos.example
+Expires: 2027-12-31T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://quantocos.com/.well-known/security.txt
