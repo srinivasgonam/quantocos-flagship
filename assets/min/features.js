@@ -16,7 +16,7 @@ var V = w.QV = {};
 function measure() { V.w = w.innerWidth; V.h = w.innerHeight; }
 measure(); w.addEventListener('resize', measure);
 var jobs = [], going = false, chan = new MessageChannel();
-function run() { var t = performance.now(); while (jobs.length && performance.now() - t < 6) jobs.shift()(); if (jobs.length) chan.port2.postMessage(0); else going = false; }
+function run() { var t = performance.now(); while (jobs.length && performance.now() - t < 6) { try { jobs.shift()(); } catch (e) { setTimeout(function (x) { throw x; }, 0, e); } } if (jobs.length) chan.port2.postMessage(0); else going = false; }
 chan.port1.onmessage = run;
 w.QJ = function (fn) { jobs.push(fn); if (!going) { going = true; setTimeout(run, d.readyState === 'complete' ? 0 : 60); } };
 function each(sel, fn) { $$(sel).forEach(function (x) { w.QJ(function () { fn(x); }); }); }
