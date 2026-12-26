@@ -37,10 +37,10 @@ def shrink():
     def wr(p, s):
         with open(os.path.join(OUT, 'assets', 'min', p), 'w', encoding='utf-8', newline='') as f:
             f.write(s)
-    css = '\n'.join(rd(f'css/{n}.css') for n in ('site', 'features', 'showcase', 'inner', 'extras', 'scenes')).replace('wordmark-solo-xl.png', 'wordmark-solo-xl.webp')
+    css = '\n'.join(rd(f'css/{n}.css') for n in ('site', 'features', 'showcase', 'inner', 'extras', 'scenes', 'motion')).replace('wordmark-solo-xl.png', 'wordmark-solo-xl.webp')
     css = re.sub(r'\s+', ' ', re.sub(r'/\*.*?\*/', '', css, flags=re.S))
     wr('app.css', re.sub(r' ?([{};]) ?', r'\1', css).replace(';}', '}').strip())
-    for n in ('boot', 'site', 'features', 'showcase', 'inner', 'extras', 'scenes'):
+    for n in ('boot', 'site', 'features', 'showcase', 'inner', 'extras', 'scenes', 'motion'):
         js = rd(f'js/{n}.js')
         if n == 'site':
             js = late(js)
@@ -406,7 +406,7 @@ def org_ld():
 def page(path, title, desc, body, crumbs=None, extra_ld=None, image='hero-ops'):
     """Write public/<path>/index.html."""
     url = BASE + path
-    body = define_terms(path, body)
+    body = define_terms(path, body) + up_next(path)
     graph = [
         org_ld(),
         {'@type': 'WebSite', '@id': f'{BASE}/#site', 'url': f'{BASE}/', 'name': 'Quantocos', 'publisher': {'@id': f'{BASE}/#org'}, 'inLanguage': 'en-US'},
@@ -454,6 +454,7 @@ def page(path, title, desc, body, crumbs=None, extra_ld=None, image='hero-ops'):
 <script src="{asset('/assets/min/inner.js')}" defer></script>
 <script src="{asset('/assets/min/extras.js')}" defer></script>
 <script src="{asset('/assets/min/scenes.js')}" defer></script>
+<script src="{asset('/assets/min/motion.js')}" defer></script>
 <script type="application/ld+json">{ld}</script>
 </head>
 <body{body_cls}>
@@ -701,6 +702,8 @@ def home():
 
 {brief_block()}
 
+{gravity_block()}
+
 {zoom_block()}
 
 <section class="sec insights s-cream" aria-labelledby="ins-h">
@@ -813,6 +816,7 @@ exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sect
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'features.py'), encoding='utf-8').read(), 'features.py', 'exec'))
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'extras.py'), encoding='utf-8').read(), 'extras.py', 'exec'))
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scenes.py'), encoding='utf-8').read(), 'scenes.py', 'exec'))
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'motion.py'), encoding='utf-8').read(), 'motion.py', 'exec'))
 
 # ---------------------------------------------------------------- build
 def build():
@@ -865,7 +869,7 @@ def build():
         page(f'/{slug}/', name, f'{name} for quantocos.com.', body, crumbs=crumbs)
 
     # 404
-    nf = f'''<section class="nf s-void"><div class="wrap"><p class="label">404</p><h1 class="display">Off the map.</h1><p class="lede" >The page you are looking for has moved or never existed.</p><br><a class="btn btn-gold" href="/">Back to home {ARROW}</a></div></section>'''
+    nf = nf_block()
     page('/404/', 'Page not found', 'This page could not be found.', nf)
     shutil.copy(os.path.join(OUT, '404', 'index.html'), os.path.join(OUT, '404.html')); shutil.rmtree(os.path.join(OUT, '404'))
     SITEMAP.remove('/404/')

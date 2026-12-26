@@ -108,7 +108,8 @@ def capabilities_index():
     body = (chero(crumbs, 'Capabilities', 'Four disciplines.<br>One team.', 'Creative, development, technology and strategy, staffed together so nothing is lost between hand-offs.',
                   [(f'/capabilities/{c["slug"]}/', c['name']) for c in CAPABILITIES])
       + f'<section class="sec s-cream same"><div class="wrap"><div class="acc rv" data-acc>{acc}</div></div></section>'
-      + method_timeline(['Discover', 'Shape', 'Mobilise', 'Scale'], 's-void', 'One way of working.')
+      + gravity_block('s-void')
+      + method_timeline(['Discover', 'Shape', 'Mobilise', 'Scale'], 's-void same', 'One way of working.')
       + pod_strip()
       + cta_band('s-void'))
     page('/capabilities/', 'Capabilities', 'Creative, development, technology and strategy capabilities from Quantocos, delivered through GC³ pods.', body, crumbs=crumbs, image='studio')
@@ -149,6 +150,7 @@ def solutions_index():
     body = (shero(crumbs, 'Solutions', 'Outcomes, assembled<br>from people and AI.', 'Proven combinations of talent, platforms and AI that solve a specific problem.', 'spark')
       + f'<section class="sec s-cream"><div class="wrap"><div class="head-split"><div class="rv"><p class="label">Solutions</p><h2 class="h2">Pick the outcome.</h2></div></div><div class="sbento">{tiles}</div></div></section>'
       + layers_section('<div class="head-split"><div class="rv"><p class="label">How it works</p><h2 class="h2">Three layers,<br>every time.</h2></div></div>', "".join(f'<div class="layer rv d-{n+1}"><span class="lname">{a}</span><span class="lbody">{b}</span><span class="chip">{c}</span></div>' for n, (a, b, c) in enumerate([("People", "Specialists who own the outcome", "Lead"), ("AI", "Copilots and agents that take the repetition", "Multiply"), ("Platforms", "APARA, April, Qore and the GC³ Portal", "Run")])))
+      + reel_block([(f'/industries/{x["slug"]}/', x['name'], x['desc'], x['img']) for x in INDUSTRIES], 'Where it runs', 'Six industries,<br>one method.', 'Swipe or drag through, and open the industry closest to yours.')
       + cta_band('s-cream'))
     page('/solutions/', 'Solutions', 'Quantocos solutions: AI-augmented workforce, computer vision, data foundations, capability centers, automation and customer experience.', body, crumbs=crumbs, image='ai-workforce')
 
@@ -216,7 +218,7 @@ def insights_page(path, crumbs, title, desc, active, arts, lead=None):
     listing = f'<div class="alist">{article_rows(arts)}</div>' if arts else f'<div class="empty rv"><p class="label bare">Coming soon</p><p>Nothing published here yet. New pieces will appear on this page first.</p><a class="link-arrow" href="/insights/">Browse all insights {ARROW}</a></div>'
     body = f'''<section class="mhead s-cream" aria-labelledby="ph"><div class="wrap">{crumbs_html(crumbs)}<p class="label">Insights</p><h1 id="ph" class="h1">{title}</h1><p class="lede">{e(desc)}</p>
         <nav class="filters" aria-label="Insight types">{chips}</nav></div>{story_fan([lead] + [a for a in ARTICLES if a is not lead] if lead else ARTICLES)}</section>
-      <section class="sec s-cream same"><div class="wrap">{lead_html}{listing}</div></section>''' + cta_band()
+      <section class="sec s-cream same"><div class="wrap">{lead_html}{listing}</div></section>''' + (reel_block([(f'/insights/{x["slug"]}/', x['title'], f'{x["cat"]}, {x["read"]}', x['img']) for x in ARTICLES], 'Keep reading', 'Across every<br>topic.', 'Swipe or drag to browse every article.', 's-cream') if active != 'all' else '') + cta_band()
     doc_title = 'Insights' if path == '/insights/' else title.replace('<br>', ' ')
     page(path, doc_title, desc, body, crumbs=crumbs, image=(lead or ARTICLES[0])['img'])
 
@@ -369,6 +371,7 @@ def industry_detail(i):
       + f'''<section class="sec s-cream same" id="what-we-do"><div class="rail" data-rail><div class="rail-stage"><div class="wrap"><div class="head-split"><div class="rv"><p class="label">What we do</p><h2 class="h2">Where we help.</h2></div>
           <p class="lede rv d-1">Four use cases we deliver today, each run by a dedicated pod with AI in the loop.</p></div></div><div class="rail-view wrap"><div class="kgrid">{kgrid}</div></div><i class="rail-bar" aria-hidden="true"></i></div></div>
           <div class="wrap"><div class="usedby rv"><p class="label bare">Solutions used</p><div class="chips">{sols}</div></div></div></section>'''
+      + flow_block(i['slug'], 's-cream same')
       + f'<div id="targets">{illustrative_kpis(d["kpis"])}</div>'
       + insight_cards(ARTICLES[:3])
       + connect_block('industry'))
@@ -415,6 +418,7 @@ def solution_detail(s):
       + f'''<section class="sec s-cream" id="shift"><div class="wrap"><div class="head-split"><div class="rv"><p class="label">The shift</p><h2 class="h2">From this,<br>to this.</h2></div></div>
           <div class="shift">{before_after(s["img"], s["name"])}<div class="compare"><div class="cmp before rv"><p class="label bare">Before</p><ul>{before}</ul></div><span class="cmp-arrow" aria-hidden="true">{ARROW}</span>
           <div class="cmp after rv d-1"><p class="label bare">After</p><ul>{after}</ul></div></div></div></div></section>'''
+      + flow_block(s['slug'], 's-cream same')
       + layers_section('''<div class="head-split"><div class="rv"><p class="label">How it works</p><h2 class="h2">People, AI<br>and platforms.</h2></div>
           <p class="lede rv d-1">Every solution is the same three layers, tuned to the problem: people set direction, AI takes the repetition, platforms keep it running.</p></div>''', stack)
       + f'''<section class="sec s-cream" id="scenarios"><div class="wrap"><div class="head-split"><div class="rv"><p class="label">Scenarios</p><h2 class="h2">What it looks like.</h2></div>
@@ -445,6 +449,7 @@ def product_detail(x):
       + subnav([('overview', 'Overview'), ('features', 'Features'), ('use-cases', 'Use cases'), ('adapters', 'Adapters'), ('early-access', 'Early access')], '#early-access', 'Request access')
       + f'<section class="sec s-void same" id="overview"><div class="wrap"><div class="proofs">{proof}</div></div></section>'
       + f'<section class="sec s-cream" id="features"><div class="wrap"><div class="head-split"><div class="rv"><p class="label">Features</p><h2 class="h2">What {e(x["name"])} does.</h2></div><p class="lede rv d-1">{e(x["desc"])}</p></div><div class="fgrid">{feats}</div></div></section>'
+      + flow_block(x['slug'], 's-cream same', 'How a request<br>would move.')
       + f'''<section class="sec s-void" id="use-cases"><div class="wrap"><div class="head-split"><div class="rv"><p class="label">Use cases</p><h2 class="h2">Who uses it.</h2></div></div>
           <div class="tabs rv" role="tablist" aria-label="Use cases">{tabs}</div><div class="tabpanels">{panels}</div></div></section>'''
       + f'<section class="sec s-cream" id="adapters"><div class="wrap adapt"><div class="rv"><p class="label">Adapters</p><h2 class="h2">Planned connections.</h2><p class="footnote">Adapter roadmap for early access; availability confirmed per client.</p></div>{adapter_beams(ADAPTERS, x["icon"])}</div></section>'
@@ -513,7 +518,7 @@ def company_page(c):
         ben = ''.join(f'<div class="ben rv d-{n%4+1}"><span class="num">0{n+1}</span><h3>{e(t)}</h3><p>{e(d)}</p></div>' for n, (t, d) in enumerate(BENEFITS))
         rows = ''.join(f'<a class="role rv" href="#connect"><span class="t">{e(r)}</span><span class="mono soft">{e(t)}</span><span class="mono soft">{e(l)}</span><span class="circle-btn">{ARROW}</span></a>' for r, t, l in ROLES)
         mid = (subnav([('roles', 'Open roles'), ('benefits', 'Benefits'), ('how', 'How we work'), ('connect', 'Apply')], '#connect', 'Introduce yourself')
-               + f'<section class="sec s-cream same" id="roles"><div class="wrap"><div class="head-split"><div class="rv"><p class="label">Open roles</p><h2 class="h2">Join a pod.</h2></div><p class="footnote rv d-1">Sample roles for the design pass.</p></div><div class="roles">{rows}</div></div></section>'
+               + f'<section class="sec s-cream same" id="roles"><div class="wrap"><div class="head-split"><div class="rv"><p class="label">Open roles</p><h2 class="h2">Join a pod.</h2></div><p class="footnote rv d-1">Sample roles for the design pass.</p></div>{board_rows(ROLES, [("Role", 24), ("Team", 17), ("Location", 19)], 1)}</div></section>'
                + f'<section class="sec s-void dots dots-bl" id="benefits"><div class="wrap"><div class="head-stack"><p class="label rv">Benefits</p><h2 class="h2 rv d-1">What you get.</h2></div><div class="bens">{ben}</div><p class="footnote rv">Benefits shown are a design-pass draft; final package confirmed per location.</p></div></section>'
                + f'<div id="how">{narrative("How we work", "Specialists, with AI on your side.", ["You work in a small, senior pod with a named lead and a clear standard.", "Copilots and agents take the repetition so you can spend your time on the decisions that matter.", "Every role includes time for learning through CECL Academy."], "s-cream")}</div>'
                + connect_block('talent'))
@@ -526,7 +531,7 @@ def company_page(c):
     else:  # newsroom
         hero = mhero(crumbs, 'Newsroom', 'News from<br>the group.', c['desc'])
         rows = ''.join(f'<a class="role rv" href="#connect"><span class="mono">{d}</span><span class="t">{e(t)}</span><span class="mono soft">{e(k)}</span><span class="circle-btn">{ARROW}</span></a>' for d, t, k in PRESS)
-        mid = (f'<section class="sec s-cream same"><div class="wrap"><div class="head-split"><div class="rv"><p class="label">Latest</p><h2 class="h2">Announcements.</h2></div><p class="footnote rv d-1">Sample items for the design pass.</p></div><div class="roles press">{rows}</div></div></section>'
+        mid = (f'<section class="sec s-cream same"><div class="wrap"><div class="head-split"><div class="rv"><p class="label">Latest</p><h2 class="h2">Announcements.</h2></div><p class="footnote rv d-1">Sample items for the design pass.</p></div>{board_rows(PRESS, [("Date", 10), ("Announcement", 0), ("Type", 12)], None, "news")}</div></section>'
                + narrative('Media', 'Press enquiries.', ['For interviews, logos and fact sheets, email press@quantocos.example.', 'We reply to media requests within one business day.'], 's-void')
                + connect_block('company'))
     body = hero + mid
@@ -539,7 +544,7 @@ def business_page(b):
             'cecl': ['AI-era work programmes for teams', 'Role-based learning paths', 'Certification for GC³ specialists']}[b['slug']]
     ul = ''.join(f'<li>{CHECK}<span>{e(w)}</span></li>' for w in what)
     body = (mhero(crumbs, b['tag'], e(b['full']) + '.', b['desc'])
-      + f'''<section class="sec s-cream same"><div class="wrap split"><div class="media rv">{img(b["img"], b["full"], sizes="(max-width:820px) 100vw, 50vw")}</div>
+      + f'''<section class="sec s-cream same"><div class="wrap split"><div class="media rv" data-dz>{img(b["img"], b["full"], sizes="(max-width:820px) 100vw, 50vw")}</div>
           <div class="rv d-1"><p class="label">What it does</p><h2 class="h2">In practice.</h2><ul class="checks">{ul}</ul><a class="link-arrow" href="#connect">Work with {e(b["name"])} {ARROW}</a></div></div></section>'''
       + values_block()
       + related_rows([(o['url'], o['full'], o['desc']) for o in BUSINESSES if o is not b], 's-cream', 'The rest of the group.', 'Businesses')

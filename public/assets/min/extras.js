@@ -36,6 +36,7 @@ if (got[9] && got[9].why === 'seo' && (got[7] || got[6] || got[8])) delete got[9
 return got;
 }
 F.each('[data-brief]', function (b) {
+if (!$('[data-bb-edit]', b)) return;
 var box = $('textarea', b), res = $('.bb-res', b), empty = $('.bb-empty', b), list = $('.bb-list', b), say = F.sayer($('[data-say]', b)), got = {};
 var edit = $('[data-bb-edit]', b), base = edit.getAttribute('href');
 var cat = $$('[data-catalogue] li', b).map(function (x) { return { n: x.textContent, cr: +x.getAttribute('data-cr'), t: x.getAttribute('data-track'), s: x.getAttribute('data-scoped') === '1' }; });
