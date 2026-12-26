@@ -49,6 +49,7 @@ digits.forEach(function (x, i) { x[0].firstChild.style.transform = 'translateY(-
 }
 if (d.fonts && d.fonts.ready) d.fonts.ready.then(function () { $$('.odo[data-v]').forEach(function (o) { var v = o.getAttribute('data-v'); o.removeAttribute('data-v'); odo(o, v); }); });
 function sayer(node) { var t; return function (m) { clearTimeout(t); t = setTimeout(function () { if (node) node.textContent = m; }, 500); }; }
+w.QF = { V: V, $: $, $$: $$, el: el, fmt: fmt, usd: usd, odo: odo, store: store, each: each, sayer: sayer, POOLS: POOLS, mark: function (n, t, ws) { mark(n, t, ws); }, split: function (q) { return split(q); } };
 each('[data-calc]', function (c) {
 var r = $('input[type=range]', c), cr = $('[data-odo=credits]', c), val = $('[data-odo=value]', c), fit = $('.calc-fit', c), say = sayer($('[data-say]', c));
 cr.setAttribute('aria-hidden', 'true'); val.setAttribute('aria-hidden', 'true');

@@ -15,7 +15,7 @@ OUT = os.path.join(ROOT, 'public')
 BASE = 'https://quantocos.com'
 RELAY = 'https://relay.quantocos.example/lead'   # PLACEHOLDER relay (Cloudflare Worker)
 EMAIL = 'hello@quantocos.example'                # PLACEHOLDER
-TODAY = datetime.date(2026, 12, 20).isoformat()
+TODAY = datetime.date(2026, 12, 26).isoformat()
 e = html.escape
 
 def late(js):
@@ -37,10 +37,10 @@ def shrink():
     def wr(p, s):
         with open(os.path.join(OUT, 'assets', 'min', p), 'w', encoding='utf-8', newline='') as f:
             f.write(s)
-    css = '\n'.join(rd(f'css/{n}.css') for n in ('site', 'features', 'showcase', 'inner')).replace('wordmark-solo-xl.png', 'wordmark-solo-xl.webp')
+    css = '\n'.join(rd(f'css/{n}.css') for n in ('site', 'features', 'showcase', 'inner', 'extras', 'scenes')).replace('wordmark-solo-xl.png', 'wordmark-solo-xl.webp')
     css = re.sub(r'\s+', ' ', re.sub(r'/\*.*?\*/', '', css, flags=re.S))
     wr('app.css', re.sub(r' ?([{};]) ?', r'\1', css).replace(';}', '}').strip())
-    for n in ('boot', 'site', 'features', 'showcase', 'inner'):
+    for n in ('boot', 'site', 'features', 'showcase', 'inner', 'extras', 'scenes'):
         js = rd(f'js/{n}.js')
         if n == 'site':
             js = late(js)
@@ -361,10 +361,10 @@ def footer():
     cols = [
         ('Industries', [(f'/industries/{i["slug"]}/', i['short']) for i in INDUSTRIES]),
         ('Capabilities', [(f'/capabilities/{c["slug"]}/', c['name']) for c in CAPABILITIES]),
-        ('GC³ pods', [('/gc3/', 'Pods & pricing'), ('/gc3/how-it-works/', 'How it works'), ('/gc3/calculator/', 'Calculator'), ('/gc3/pilot/', 'Pilot Sprint'), ('/gc3/compare/', 'Compare'), ('/book/', 'Book a call')]),
+        ('GC³ pods', [('/gc3/', 'Pods & pricing'), ('/gc3/how-it-works/', 'How it works'), ('/gc3/calculator/', 'Calculator'), ('/gc3/pilot/', 'Pilot Sprint'), ('/gc3/compare/', 'Compare'), ('/gc3/statement/', 'Sample statement'), ('/book/', 'Book a call')]),
         ('Solutions', [(f'/solutions/{s["slug"]}/', s['name']) for s in SOLUTIONS]),
         ('Products', [(f'/products/{x["slug"]}/', x['name']) for x in PRODUCTS]),
-        ('Company', [('/company/about/', 'About'), ('/company/', 'The group'), ('/insights/', 'Insights'), ('/company/careers/', 'Careers'), ('/company/partners/', 'Partners'), ('/trust/', 'Trust'), ('/faq/', 'Questions'), ('/contact/', 'Contact')]),
+        ('Company', [('/company/about/', 'About'), ('/company/', 'The group'), ('/insights/', 'Insights'), ('/company/careers/', 'Careers'), ('/company/partners/', 'Partners'), ('/trust/', 'Trust'), ('/faq/', 'Questions'), ('/glossary/', 'Glossary'), ('/contact/', 'Contact')]),
     ]
     colhtml = ''.join(f'<div class="f-col"><h2>{t}</h2><ul>' + ''.join(f'<li><a href="{h}">{e(n)}</a></li>' for h, n in ls) + '</ul></div>' for t, ls in cols)
     return f'''<footer class="footer s-void dots dots-b" aria-labelledby="f-title">
@@ -406,6 +406,7 @@ def org_ld():
 def page(path, title, desc, body, crumbs=None, extra_ld=None, image='hero-ops'):
     """Write public/<path>/index.html."""
     url = BASE + path
+    body = define_terms(path, body)
     graph = [
         org_ld(),
         {'@type': 'WebSite', '@id': f'{BASE}/#site', 'url': f'{BASE}/', 'name': 'Quantocos', 'publisher': {'@id': f'{BASE}/#org'}, 'inLanguage': 'en-US'},
@@ -451,6 +452,8 @@ def page(path, title, desc, body, crumbs=None, extra_ld=None, image='hero-ops'):
 <script src="{asset('/assets/min/features.js')}" defer></script>
 <script src="{asset('/assets/min/showcase.js')}" defer></script>
 <script src="{asset('/assets/min/inner.js')}" defer></script>
+<script src="{asset('/assets/min/extras.js')}" defer></script>
+<script src="{asset('/assets/min/scenes.js')}" defer></script>
 <script type="application/ld+json">{ld}</script>
 </head>
 <body{body_cls}>
@@ -696,6 +699,8 @@ def home():
 
 {calc_block()}
 
+{brief_block()}
+
 {zoom_block()}
 
 <section class="sec insights s-cream" aria-labelledby="ins-h">
@@ -717,11 +722,15 @@ def home():
   </div>
 </section>
 
+{reach_block()}
+
 {faq_block(FAQ)}
 
 {contact_block()}
 
 {gates_block()}
+
+{section_rail()}
 
 '''
     page('/', 'Quantocos — Human talent. Machine scale.',
@@ -802,6 +811,8 @@ def section_index(path, name, label, title, lede, image, alt, items, extra=''):
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'inner.py'), encoding='utf-8').read(), 'inner.py', 'exec'))
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sections.py'), encoding='utf-8').read(), 'sections.py', 'exec'))
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'features.py'), encoding='utf-8').read(), 'features.py', 'exec'))
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'extras.py'), encoding='utf-8').read(), 'extras.py', 'exec'))
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scenes.py'), encoding='utf-8').read(), 'scenes.py', 'exec'))
 
 # ---------------------------------------------------------------- build
 def build():
@@ -838,6 +849,7 @@ def build():
          extra_ld=[faq_ld(gc3_faq), {'@type': 'Service', 'name': 'GC³ Global Cloud Capability Center', 'provider': {'@id': f'{BASE}/#org'}, 'offers': offers}])
 
     build_features()
+    build_extras()
 
     # Contact
     crumbs = [('/', 'Home'), ('/contact/', 'Contact')]

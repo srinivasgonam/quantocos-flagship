@@ -282,6 +282,7 @@ def company_index():
     crumbs = [('/', 'Home'), ('/company/', 'Company')]
     links = [(f'/company/{c["slug"]}/', c['name'], c['desc']) for c in COMPANY]
     body = (mhero(crumbs, 'Company', 'We build capability,<br>not dependency.', 'Quantocos Holdings India Pvt Ltd is a group of four capability businesses under one standard, headquartered in Hyderabad and built for the world.')
+      + forms_block()
       + earth_band('From the smallest unit of work to the widest possible reach.')
       + f'<section class="sec s-cream"><div class="wrap"><div class="head-split"><div class="rv"><p class="label">The group</p><h2 class="h2">Four businesses.</h2></div></div>{group_rows()}</div></section>'
       + values_block() + roadmap_block()
@@ -474,13 +475,13 @@ def article_page(a):
     body = f'''<article>
       <header class="ahead s-cream"><div class="wrap"><div class="inner">{crumbs_html(crumbs)}<span class="chip ink">{e(a["cat"])}</span><h1 class="h1">{e(a["title"])}</h1>
         <p class="lede">{e(a["desc"])}</p></div>
-        <div class="byline"><p class="mono soft"><span>{a["date"]}</span> · <span>{a["read"]} read</span> · <span>By Quantocos Insights</span></p><div class="share" aria-label="Share">{share}</div></div>
+        <div class="byline"><p class="mono soft"><span>{a["date"]}</span> · <span>{a["read"]} read</span> · <span>By Quantocos Insights</span></p>{LISTEN_BTN}<div class="share" aria-label="Share">{share}</div></div>
         <figure class="afig">{img(a["img"], "", sizes="(max-width:1360px) 100vw, 1264px", eager=True)}</figure></div></header>
       <section class="sec s-cream same"><div class="wrap abody3"><nav class="atoc" aria-label="On this page"><p class="label bare">On this page</p><ol>{toc}</ol></nav>
         <div class="prose">{prose}</div>
         <aside class="arail" aria-label="More to read"><p class="label bare">Most read</p><ol>{rail}</ol>
           <div class="dl"><p class="label bare">Download</p><p>PDF version coming with the final copy.</p></div></aside></div></section>
-    </article>''' + cta_band()
+    </article>{LISTEN_BAR}''' + cta_band()
     ld = [{'@type': 'Article', 'headline': a['title'], 'datePublished': a['date'], 'author': {'@id': f'{BASE}/#org'}, 'publisher': {'@id': f'{BASE}/#org'}, 'image': f'{BASE}/assets/img/{a["img"]}.webp'}]
     page(f'/insights/{a["slug"]}/', a['title'], a['desc'], body, crumbs=crumbs, extra_ld=ld, image=a['img'])
 

@@ -261,7 +261,7 @@ def month_block(surface='s-cream'):
     return f'''<section class="sec {surface} month" id="month" aria-labelledby="month-h">
   <div class="wrap">{fx_head("What a month looks like", "A steady rhythm,<br>not a monthly scramble.", "Any change to scope is priced and approved in writing before work starts.", "month-h")}
     <div class="month-g" data-month>
-      <figure class="cal-w rv"><div class="cal" aria-hidden="true">{heads}{cells}</div><figcaption class="footnote">Example four-week month. Days are agreed with your pod manager.</figcaption></figure>
+      <figure class="cal-w rv"><div class="cal" aria-hidden="true">{heads}{cells}</div><figcaption class="footnote">Example four-week month. Days are agreed with your pod manager. <a class="tm" href="/gc3/statement/">See a sample statement</a></figcaption></figure>
       <ol class="aug-list rv d-1">{items}</ol>
     </div>
   </div>
@@ -349,8 +349,8 @@ def build_features():
     fq = pick('How long does onboarding take?', 'What is the G4 review window?', 'What if we miss a gate?', 'Can the scope change mid-month?')
     page('/gc3/how-it-works/', 'How GC³ works', 'How a GC³ month runs: five stages, five approval gates, a weekly review and a written monthly statement.',
          with_dial(hero_x(cr, 'How it works', 'Stages run the month.<br>Gates approve the work.', 'Every engagement moves through the same five stages and the same five gates, whatever the track.', 'delivery', 'Delivery team at work in the evening', ('/book/', 'Book a discovery call'), ('#gates', 'See the gates')), 'how')
-         + list_rows(stages, 's-cream', 'Five stages', 'From brief to release,<br>in order.', 'The sequence is fixed. What changes per track is the work inside it.', 'stages')
-         + gates_block() + month_block()
+         + numeral_steps(stages, 'Five stages', 'From brief to release,<br>in order.', 'The sequence is fixed. What changes per track is the work inside it.')
+         + gates_block() + board_block() + month_block() + reach_block()
          + f'<section class="sec s-void"><div class="wrap">{fx_head("The first two weeks", "Onboarding is inside<br>the subscription.", "Brand ingestion, brief clarification and asset handover are not charged as extras.")}<div class="steps">{onb}</div></div></section>'
          + faq_block(fq, 's-cream', 'Questions about<br>the process.') + cta_x('Walk it with<br>a real brief.', 'We run the first cycle with you and show where each gate sits before you commit to a month.'),
          crumbs=cr, image='delivery', extra_ld=[faq_ld(fq)])
@@ -366,7 +366,7 @@ def build_features():
     fq = pick('Is the pilot price credited?', 'What happens when the 14 days end?')
     page('/gc3/pilot/', 'Pilot Sprint', 'A real 14-day GC³ engagement with 60 credits for $1,500, credited against your first month if you subscribe within 14 days.',
          with_dial(hero_x(cr, 'Pilot Sprint', 'Start with<br>one real brief.', 'Fourteen days, 60 credits, $1,500. Sized so both sides can judge the fit.', 'earth-blue', '', ('/book/', 'Start the pilot'), ('#pilot', 'Read the terms')), 'pilot')
-         + pilot_block(False)
+         + pilot_block(False) + pass_block()
          + f'<section class="sec s-void dots dots-br"><div class="wrap">{fx_head("What 60 credits covers", "Three ways to<br>spend a sprint.", "Illustrative arithmetic from published values. Your pilot is scoped in writing at G1.")}<div class="ledgers">{exh}</div></div></section>'
          + list_rows(when, 's-cream', 'When it fits', 'The smaller commitment that<br>still answers the question.')
          + gates_block('How the 14 days run', 'The same gates as<br>a full subscription.', 'A pilot is not a trial version of the model. The brief is approved at G1 and the work moves through every gate.')

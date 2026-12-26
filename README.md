@@ -1,6 +1,6 @@
 # Quantocos flagship site
 
-A fast static website: 58 pages, no framework, no third-party scripts.
+A fast static website: 60 pages, no framework, no third-party scripts.
 
 - `public/` is the finished site. Upload it to any static host.
 - `_src/` holds the Python build that writes it.
