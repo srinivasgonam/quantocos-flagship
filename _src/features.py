@@ -380,6 +380,7 @@ def build_features():
     page('/gc3/compare/', 'Compare GC³ with other options', 'Freelancer, agency retainer, in-house hire or GC³ pod: how scope, price, quality and ownership differ.',
          with_dial(hero_x(cr, 'Compare', 'Pod, agency,<br>hire or freelancer?', 'An even-handed look at four ways to get recurring work done, including when a pod is the wrong choice.', 'vision-aerial', '', ('#compare', 'See the comparison'), ('/gc3/calculator/', 'Open the calculator')), 'compare')
          + scatter_block() + compare_block() + list_rows(nots, 's-cream', 'Clear edges', 'What a pod is not.', 'The model is easier to trust when its limits are explicit.')
+         + fit_block()
          + cta_x('Not sure which<br>one you need?', 'Bring the brief. If a freelancer or a hire suits it better, we will say so.'), crumbs=cr, image='hero-ops')
 
     # trust
@@ -399,6 +400,7 @@ def build_features():
          + list_rows(checks, 's-cream', 'How quality is held', 'Four checks, owned<br>inside the pod.', '', 'checks')
          + f'<section class="sec s-void dots dots-tr"><div class="wrap">{fx_head("Contract pack", "Committed in writing,<br>before you sign.", "Procurement documents are available on request.")}<div class="cards">{pk}</div></div></section>'
          + f'<section class="sec s-cream"><div class="wrap duo"><div class="rv"><p class="label">AI use</p><h2 class="h2">Agents assist.<br>People approve.</h2>{ul(ai)}</div><div class="rv d-1"><p class="label">Honest limits</p><h2 class="h2">What we leave<br>to others.</h2>{ul(lim)}</div></div></section>'
+         + gate_play()
          + faq_block(fq, 's-void', 'Trust questions.') + cta_x('Need details for<br>procurement?', 'Ask for the NDA, security questionnaire and AI assurance note before any commercial conversation.', b=('/faq/', 'Read all questions'), surface='s-void same'),
          crumbs=cr, image='lab', extra_ld=[faq_ld(fq)])
 

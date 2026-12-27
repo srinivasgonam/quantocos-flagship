@@ -33,13 +33,18 @@ function open(v) { n.classList.toggle('open', v); b.setAttribute('aria-expanded'
 b.addEventListener('click', function () { open(!n.classList.contains('open')); });
 d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && n.classList.contains('open')) { open(false); b.focus(); } });
 d.addEventListener('pointerdown', function (e) { if (!n.contains(e.target)) open(false); });
-var raf = 0, at = -1, foot = $('.un') || $('footer');
+var at = -1, past = false, end = false, busy = new Set(), above = new Set(), wait = 0;
+function watch(list, margin, fn) { var io = new IntersectionObserver(function (en) { en.forEach(fn); later(); }, { rootMargin: margin }); list.forEach(function (x) { io.observe(x); }); }
+function later() { if (!wait) wait = setTimeout(upd, 60); }
+watch(secs, '0px 0px -50% 0px', function (x) { if (x.isIntersecting || x.boundingClientRect.top < 0) above.add(x.target); else above.delete(x.target); });
+watch($$('.lab-b,.sph-b,.ly-b'), '-88% 0px -60px 0px', function (x) { if (x.isIntersecting) busy.add(x.target); else busy.delete(x.target); });   /* stays out of the way of anything you can play with */
+watch([$('.un') || $('footer')], '0px 0px -45% 0px', function (x) { end = x.isIntersecting || x.boundingClientRect.top < 0; });
+w.QS(w.QV.h * .6, function (p) { past = p; later(); });
 function upd() {
-raf = 0; var y = w.scrollY, k = 0, H = w.innerHeight, end = foot.getBoundingClientRect().top; secs.forEach(function (h, i) { if (h.getBoundingClientRect().top < H * .5) k = i; });
-n.style.setProperty('--p', Math.min(1, y / Math.max(1, y + end - H)).toFixed(3)); var show = y > H * .6 && end > H * .55 && !$('.ls:not([hidden])'); n.classList.toggle('show', show); if (!show) open(false);
-if (k !== at) { at = k; t.textContent = links[k].textContent; links.forEach(function (a, i) { if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); }
+wait = 0; var k = 0; secs.forEach(function (h, i) { if (above.has(h)) k = i; });
+var show = past && !end && !$('.ls:not([hidden])') && (n.contains(d.activeElement) || !busy.size); n.classList.toggle('show', show); if (!show) open(false);
+if (k !== at) { at = k; n.style.setProperty('--p', ((k + 1) / secs.length).toFixed(3)); t.textContent = links[k].textContent; links.forEach(function (a, i) { if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); }
 }
-w.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true }); upd();
 });
 if (fine && !reduce) F.each('.rrow,.crow', function (r) {
 var b = null, side = function (e) { var q = r.getBoundingClientRect(); return e.clientY < q.top + q.height / 2 ? '-101%' : '101%'; };
@@ -51,11 +56,13 @@ b.style.transition = 'none'; b.style.setProperty('--from', side(e)); b.offsetWid
 r.addEventListener('mouseleave', function (e) { if (b) { b.style.setProperty('--from', side(e)); b.classList.remove('in'); } });
 });
 F.each('.s-void:has(.vals),.s-void:has(.pt-ico):has(.cards),.stats.three', function (q) {
-var s = q.closest('section'); if ($('.tp', s)) return; var cv = el('canvas', 'tp'), cx = cv.getContext('2d'), W = 0, H = 0, G = 26, mx = -9, my = -9, hx = -9, hy = -9, hill = 0, over = false;
-cv.setAttribute('aria-hidden', 'true'); s.classList.add('has-tp'); s.prepend(cv);
+var s = q.closest('section'); if ($('.tp', s)) return; var cv = el('canvas', 'tp'), cx = cv.getContext('2d'), W = 0, H = 0, G = w.QV.w < 700 ? 34 : 28, mx = -9, my = -9, hx = -9, hy = -9, hill = 0, over = false;
+cv.setAttribute('aria-hidden', 'true'); s.classList.add('has-tp'); s.prepend(cv); var nw = 0, nh = 0, still = false, st = 0;
+if ('ResizeObserver' in w) new ResizeObserver(function (en) { nw = Math.round(en[0].contentRect.width); nh = Math.round(cv.clientHeight); }).observe(cv);
+w.addEventListener('scroll', function () { if (!st) { still = true; st = setTimeout(function () { st = 0; still = false; }, 160); } }, { passive: true });
 s.addEventListener('pointermove', function (e) { var r = s.getBoundingClientRect(); mx = (e.clientX - r.left) / G; my = (e.clientY - r.top) / G; if (!over) { hx = mx; hy = my; } over = true; }); s.addEventListener('pointerleave', function () { over = false; });
 loop(s, function (now) {
-if (W !== s.clientWidth || H !== s.clientHeight) { W = s.clientWidth; H = s.clientHeight; cv.width = W; cv.height = H; }
+if (!nw || (still && W && !over)) return true; if (W !== nw || H !== nh) { W = nw; H = nh; cv.width = W; cv.height = H; }
 var t = reduce ? 3 : now / 6500, nx = Math.ceil(W / G) + 1, ny = Math.ceil(H / G) + 1, f = [], x, y; hx += (mx - hx) * .12; hy += (my - hy) * .12; hill += ((over ? 1.5 : 0) - hill) * .07;
 for (y = 0; y < ny; y++) for (x = 0; x < nx; x++) { var u = x * .115, v = y * .15, h = Math.sin(u + t) + Math.sin(v * 1.2 - t * .7 + u * .4) + Math.sin((u - v) * .8 + t * .5) * .8 + Math.sin(Math.sqrt((u - 4) * (u - 4) + (v - 2) * (v - 2)) * 1.5 - t * .4) * .6, a = x - hx, b = y - hy; f.push(h + hill * Math.exp(-(a * a + b * b) / 26)); }
 cx.clearRect(0, 0, W, H);
@@ -142,15 +149,16 @@ if (!reduce) v.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity
 });
 F.each('[data-sphere]', function (b) {
 if (reduce) return; var li = $$('li', b), n = li.length, now = $('[data-sph-now]'), go = $('[data-sph-go]'), P = [], q = [1, 0, 0, 0], drag = null, vx = .0022, vy = 0, W = 0, R = 0, tw = 0, front = -1, moved = false, aim = null, over = false;
-li.forEach(function (x, i) { var y = 1 - 2 * (i + .5) / n, r = Math.sqrt(1 - y * y), a = i * 2.39996; P.push([Math.cos(a) * r, y, Math.sin(a) * r]); $('img', x).loading = 'eager'; });
+li.forEach(function (x, i) { var y = 1 - 2 * (i + .5) / n, r = Math.sqrt(1 - y * y), a = i * 2.39996; P.push([Math.cos(a) * r, y, Math.sin(a) * r]); }); if (IO) { var pre = new IntersectionObserver(function (en) { if (!en[0].isIntersecting) return; pre.disconnect(); $$('img', b).forEach(function (m) { m.loading = 'eager'; }); }, { rootMargin: '700px 0px' }); pre.observe(b); }
+var box = [b.clientWidth, b.clientHeight], Z = [], O = [], links = li.map(function (x) { return $('a', x); }); if ('ResizeObserver' in w) new ResizeObserver(function (en) { box = [en[0].contentRect.width, en[0].contentRect.height]; }).observe(b);
 b.classList.add('live'); now.hidden = go.hidden = false;
 function rot(ax, ay) { P.forEach(function (p) { var c = Math.cos(ay), s = Math.sin(ay), x = p[0] * c + p[2] * s, z = p[2] * c - p[0] * s; c = Math.cos(ax); s = Math.sin(ax); p[0] = x; p[2] = z * c + p[1] * s; p[1] = p[1] * c - z * s; }); }
 function draw() {
-if (W !== b.clientWidth) { W = b.clientWidth; var m = Math.min(W, b.clientHeight); tw = Math.round(m * .2); R = m / 2 - tw * .42; b.style.setProperty('--tw', tw + 'px'); }
+if (W !== box[0]) { W = box[0]; var m = Math.min(W, box[1]); tw = Math.round(m * .2); R = m / 2 - tw * .42; b.style.setProperty('--tw', tw + 'px'); }
 if (aim !== null) { var p = P[aim]; rot(-p[1] * .09, -Math.atan2(p[0], Math.max(.05, p[2])) * .09); if (P[aim][2] > .997) aim = null; vx = vy = 0; }
 else if (!drag) { rot(vy, vx); vx += ((over ? 0 : .0022) - vx) * .03; vy *= .96; }
 var best = 0; P.forEach(function (p, i) { if (p[2] > P[best][2]) best = i; });
-P.forEach(function (p, i) { var z = (p[2] + 1) / 2, s = .42 + z * .72; li[i].style.transform = 'translate(' + (p[0] * R).toFixed(1) + 'px,' + (p[1] * R).toFixed(1) + 'px) scale(' + s.toFixed(3) + ')'; li[i].style.zIndex = z * 100 | 0; li[i].style.opacity = (.14 + z * z * .86).toFixed(2); li[i].style.pointerEvents = p[2] > .1 ? '' : 'none'; });
+P.forEach(function (p, i) { var z = (p[2] + 1) / 2, s = .42 + z * .72; li[i].style.transform = 'translate(' + (p[0] * R).toFixed(1) + 'px,' + (p[1] * R).toFixed(1) + 'px) scale(' + s.toFixed(3) + ')'; var zi = z * 24 | 0, op = (.14 + z * z * .86).toFixed(2); if (Z[i] !== zi) { Z[i] = zi; li[i].style.zIndex = zi; li[i].style.pointerEvents = p[2] > .1 ? '' : 'none'; } if (O[i] !== op) { O[i] = op; li[i].style.opacity = op; } });
 if (best !== front) { if (li[front]) li[front].classList.remove('front'); front = best; li[best].classList.add('front'); var a = $('a', li[best]); now.textContent = $('span', a).textContent; go.href = a.href; }
 return true;
 }
@@ -170,5 +178,11 @@ var p = C.clamp(C.through(s) * 3.3 - .1, 0, 3), i = Math.min(2, p | 0), f = C.cl
 t.forEach(function (x, k) { var a = L[i][k], b = L[i + 1][k], v = a.map(function (n, j) { return (n + (b[j] - n) * f) / 12; }); x.style.transform = 'translate(' + (v[0] * W + g / 2).toFixed(1) + 'px,' + (v[1] * H + g / 2).toFixed(1) + 'px)'; x.style.width = Math.max(0, v[2] * W - g).toFixed(1) + 'px'; x.style.height = Math.max(0, v[3] * H - g).toFixed(1) + 'px'; });
 var n = i + (f > .5 ? 1 : 0); if (n !== at) { at = n; tx.forEach(function (x, k) { x.classList.toggle('on', k === n); }); }
 });
+});
+if (fine && !reduce) F.each('.un-t', function (t) {
+if (t.children.length) return; var s = t.textContent, box = el('span'), I = [], raf = 0, x, y; box.setAttribute('aria-hidden', 'true'); t.textContent = ''; t.append(el('span', 'sr-only', s), box);
+s.split(' ').forEach(function (q, i) { if (i) box.appendChild(d.createTextNode(' ')); var v = el('span', 'vp'); Array.from(q).forEach(function (c) { var n = el('i', '', c); v.appendChild(n); I.push(n); }); box.appendChild(v); });
+var a = t.closest('a') || t; a.addEventListener('pointermove', function (e) { x = e.clientX; y = e.clientY; if (!raf) raf = requestAnimationFrame(function () { raf = 0; var R = I.map(function (n) { return n.getBoundingClientRect(); }); I.forEach(function (n, i) { var k = Math.hypot(x - R[i].left - R[i].width / 2, (y - R[i].top - R[i].height / 2) * .8); n.style.fontWeight = Math.round((900 - 650 * Math.max(0, 1 - k / 240)) / 25) * 25; }); }); });
+a.addEventListener('pointerleave', function () { I.forEach(function (n) { n.style.fontWeight = ''; }); });
 });
 })();

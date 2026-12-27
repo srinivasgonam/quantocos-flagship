@@ -157,7 +157,7 @@ svg .pa{display:none}.playing svg .pa{display:inline}.playing svg .pl{display:no
 .ls button:hover{background:rgba(243,241,234,.08)}
 .ls .ls-t{display:grid;place-items:center;padding:0;background:var(--cream);color:var(--ink)}
 .ls .ls-t:hover{background:#fff}
-::highlight(spoken){background-color:#F2D582;color:#080B12}
+.prose ::highlight(spoken){background-color:#F2D582;color:#080B12}
 .reading-now{background:linear-gradient(90deg,rgba(242,213,130,.28),rgba(242,213,130,0));border-radius:6px}
 
 @media (max-width:1024px){

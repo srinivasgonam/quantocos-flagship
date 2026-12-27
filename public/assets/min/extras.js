@@ -131,7 +131,6 @@ links.forEach(function (a, k) { a.classList.toggle('on', k === i); if (k === i) 
 });
 }, { rootMargin: '-48% 0px -50% 0px' });
 secs.forEach(function (s) { if (s) io.observe(s); });
-var seen = null; function past() { var p = w.scrollY > F.V.h * 0.9; if (p !== seen) { seen = p; n.classList.toggle('show', p); } }
-w.addEventListener('scroll', past, { passive: true }); past();
+w.QS(F.V.h * 0.9, function (p) { n.classList.toggle('show', p); });
 });
 })();

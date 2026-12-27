@@ -38,15 +38,24 @@ def shrink():
         with open(os.path.join(OUT, 'assets', 'min', p), 'w', encoding='utf-8', newline='') as f:
             f.write(s)
     css = '\n'.join(rd(f'css/{n}.css') for n in ('site', 'features', 'showcase', 'inner', 'extras', 'scenes', 'motion', 'studio')).replace('wordmark-solo-xl.png', 'wordmark-solo-xl.webp')
-    css = re.sub(r'\s+', ' ', re.sub(r'/\*.*?\*/', '', css, flags=re.S))
-    wr('app.css', re.sub(r' ?([{};]) ?', r'\1', css).replace(';}', '}').strip())
-    for n in ('boot', 'site', 'features', 'showcase', 'inner', 'extras', 'scenes', 'motion', 'studio'):
+    tight = lambda c: re.sub(r' ?([{};]) ?', r'\1', re.sub(r'\s+', ' ', re.sub(r'/\*.*?\*/', '', c, flags=re.S))).replace(';}', '}').strip()
+    wr('app.css', tight(css))
+    wr('play.css', tight(rd('css/play.css')))   # only on pages that have one of its demos
+    for n in ('boot', 'site', 'features', 'showcase', 'inner', 'extras', 'scenes', 'motion', 'studio', 'play'):
         js = rd(f'js/{n}.js')
         if n == 'site':
             js = late(js)
         js = re.sub(r'^[ \t]*/\*.*?\*/[ \t]*$', '', js, flags=re.S | re.M)   # whole-line comments only
         wr(f'{n}.js', '\n'.join(l.strip() for l in js.split('\n') if l.strip()))
 
+
+_PLAY = re.compile(r'data-(?:sketch|formats|swipe|map|layers|roles|press|cards|agent|fit|reading)\b')
+def play_css(body):
+    return f'\n<link rel="stylesheet" href="{asset("/assets/min/play.css")}">' if _PLAY.search(body) else ''
+def play_js(body):
+    return f'\n<script src="{asset("/assets/min/play.js")}" defer></script>' if _PLAY.search(body) else ''
+# the page behind a link is fetched when the pointer rests on it or a finger touches it, so it opens at once
+PREFETCH = '{"prefetch":[{"where":{"selector_matches":"a[href^=\\"/\\"]:not([download])"},"eagerness":"moderate"}]}'
 
 def asset(path):
     """URL with a content hash, so browsers fetch css/js again when a file changes (_headers caches /assets for a year)."""
@@ -446,7 +455,7 @@ def page(path, title, desc, body, crumbs=None, extra_ld=None, image='hero-ops'):
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/urbanist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/noto-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{asset('/assets/min/app.css')}">
+<link rel="stylesheet" href="{asset('/assets/min/app.css')}">{play_css(body)}
 <script src="{asset('/assets/min/boot.js')}"></script>
 <script src="{asset('/assets/min/site.js')}" defer></script>
 <script src="{asset('/assets/min/features.js')}" defer></script>
@@ -455,7 +464,8 @@ def page(path, title, desc, body, crumbs=None, extra_ld=None, image='hero-ops'):
 <script src="{asset('/assets/min/extras.js')}" defer></script>
 <script src="{asset('/assets/min/scenes.js')}" defer></script>
 <script src="{asset('/assets/min/motion.js')}" defer></script>
-<script src="{asset('/assets/min/studio.js')}" defer></script>
+<script src="{asset('/assets/min/studio.js')}" defer></script>{play_js(body)}
+<script type="speculationrules">{PREFETCH}</script>
 <script type="application/ld+json">{ld}</script>
 </head>
 <body{body_cls}>
@@ -615,7 +625,7 @@ def home():
       <p>The principle every Quantocos business runs on, from the first brief to the hundredth release.</p>
     </aside>
     <div>
-      <h2 id="rule-h" class="rule-text rv">Own the standards <span class="pill">{img("team-boardroom", "", sizes="120px")}</span> Own the adapters <span class="pill wide">{img("data-dark", "", sizes="160px")}</span> Own the experience <span class="pill">{img("studio", "", sizes="120px")}</span> <span class="dim">Rent everything else that can be safely rented.</span></h2>
+      <h2 id="rule-h" class="rule-text rv">Own the standards <span class="pill">{square("team-boardroom")}</span> Own the adapters <span class="pill wide">{square("data-dark")}</span> Own the experience <span class="pill">{square("studio")}</span> <span class="dim">Rent everything else that can be safely rented.</span></h2>
       <div class="rule-notes">
         <div class="note rv d-1"><span class="mono">01 · Standards</span><p>Quality bars, security and brand rules are ours, and never outsourced.</p></div>
         <div class="note rv d-2"><span class="mono">02 · Adapters</span><p>We own the connections between your systems, so tools can change without rework.</p></div>
@@ -819,6 +829,7 @@ exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'extr
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scenes.py'), encoding='utf-8').read(), 'scenes.py', 'exec'))
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'motion.py'), encoding='utf-8').read(), 'motion.py', 'exec'))
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'studio.py'), encoding='utf-8').read(), 'studio.py', 'exec'))
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'play.py'), encoding='utf-8').read(), 'play.py', 'exec'))
 
 # ---------------------------------------------------------------- build
 def build():
@@ -901,7 +912,7 @@ def write_meta():
     w('llms.txt', ''.join(llms))
     relay_origin = RELAY.split('/lead')[0]
     w('_headers', f'''/*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' {relay_origin}; form-action 'self' {relay_origin}; base-uri 'none'; frame-ancestors 'none'; manifest-src 'self'
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'inline-speculation-rules'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' {relay_origin}; form-action 'self' {relay_origin}; base-uri 'none'; frame-ancestors 'none'; manifest-src 'self'
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

@@ -149,5 +149,6 @@ def build_extras():
          p_hero(cr, 'Glossary', 'Plain words for<br>how we work.', 'The terms you will meet in a brief, a statement or an engagement letter.', 'vision-aerial', '', actions=False)
          + f'''<section class="sec s-cream gl" data-glossary aria-label="Terms"><div class="wrap"><div class="fq-bar"><div class="fq-s">{SEARCH_I}<label class="sr-only" for="gl-q">Search terms</label><input id="gl-q" type="search" placeholder="Try “credit” or “gate”" autocomplete="off"></div><p class="fq-c" role="status"></p></div>
          <dl class="gl-l">{items}</dl><div class="fq-none" hidden><p class="h3">No term matches that.</p><p class="muted">Ask us what it means and you will get a written reply.</p><a class="btn btn-gold" href="/contact/">Ask a question {ARROW}</a></div></div></section>'''
+         + flash_block()
          + cta_x('Rather talk<br>it through?', 'Bring one real brief to a discovery call and leave with a written scope.'), crumbs=cr, image='vision-aerial',
          extra_ld=[{'@type': 'DefinedTermSet', 'name': 'Quantocos glossary', 'hasDefinedTerm': [{'@type': 'DefinedTerm', 'name': t, 'description': x} for t, x, _ in GLOSSARY]}])

@@ -14,7 +14,7 @@
 .isl>button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .isl svg{width:28px;height:28px}
 .isl circle{fill:none;stroke:rgba(243,241,234,.16);stroke-width:3}
-.isl circle+circle{stroke:#F2D582;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p,0)*100);transform:rotate(-90deg);transform-origin:50% 50%}
+.isl circle+circle{stroke:#F2D582;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p,0)*100);transition:stroke-dashoffset .5s var(--ease);transform:rotate(-90deg);transform-origin:50% 50%}
 .isl .ch{width:20px;height:20px;transition:rotate .3s}.isl.open .ch{rotate:180deg}
 .isl-l{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease)}
 .isl.open .isl-l{grid-template-rows:1fr}
@@ -156,3 +156,10 @@
 @media (max-width:1024px){[data-threshold],.bb3,.sph-g{grid-template-columns:minmax(0,1fr)}}
 @media screen and (max-width:768px){.sph-n{min-height:0}.sph-b.live{height:360px}.un-a .un-r{display:none}.rz-g{display:none}.lab-seg button{padding:0 15px}}
 @media (prefers-reduced-motion:reduce){.un-a .un-r,.fw-b>span{animation:none}.rcp-v,.isl,.fw-b{transition:none}}
+
+/* ---------- Letters that thin out near the cursor ---------- */
+.vp{white-space:nowrap;display:inline-block}
+.vp i{font-style:normal;transition:font-weight .25s}
+
+
+.fx-rest,.fx-rest::before,.fx-rest::after{animation-play-state:paused!important}

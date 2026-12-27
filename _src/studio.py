@@ -43,11 +43,14 @@ def cap_lab(slug):
     return {'creative': _lab_creative, 'development': _lab_development, 'technology': _lab_technology, 'strategy': _lab_strategy}[slug]()
 
 
+def square(name):
+    return f'<img src="/assets/img/{name}-sq.webp" width="256" height="256" alt="" loading="lazy" decoding="async">'
+
 def sphere_block(surface='s-void', label='Explore', title='The whole group,<br>in one place.', lede='Spin it, then open whatever faces you.'):
     it = [(f'/industries/{x["slug"]}/', x['name'], x['img']) for x in INDUSTRIES] + [(f'/capabilities/{x["slug"]}/', x['name'], x['img']) for x in CAPABILITIES] \
        + [(f'/solutions/{x["slug"]}/', x['name'], x['img']) for x in SOLUTIONS] + [(b['url'], b['full'], b['img']) for b in BUSINESSES] + [(f'/insights/{x["slug"]}/', x['title'], x['img']) for x in ARTICLES]
     n = len(it); it = [it[(i * 7) % n] for i in range(n)] if n % 7 else it   # neighbours on the ball should not share a photo
-    li = ''.join(f'<li><a href="{u}" draggable="false">{img(im, "", sizes="140px")}<span>{e(t)}</span></a></li>' for u, t, im in it)
+    li = ''.join(f'<li><a href="{u}" draggable="false">{square(im)}<span>{e(t)}</span></a></li>' for u, t, im in it)
     return f'''<section class="sec {surface} sph" id="explore" aria-labelledby="sph-h"><div class="wrap sph-g"><div class="rv"><p class="label">{label}</p><h2 class="h2" id="sph-h">{title}</h2><p class="lede">{lede}</p>
       <p class="sph-n" data-sph-now hidden></p><a class="btn btn-gold" data-sph-go hidden href="/company/">Open this {ARROW}</a></div><div class="sph-b" data-sphere><ul>{li}</ul></div></div></section>'''
 
