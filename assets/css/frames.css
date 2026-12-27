@@ -1,0 +1,46 @@
+/* ---------- Photo framing: faces stay in view, and frames follow the photo's own shape ---------- */
+/* focal point of each photo; used wherever a frame is another shape than the photo */
+:root body img[src*="/ind-manufacturing"]{object-position:55% 12%}
+:root body img[src*="/ind-healthcare"]{object-position:50% 17%}
+:root body img[src*="/ind-finance"]{object-position:55% 12%}
+:root body img[src*="/ind-retail"]{object-position:55% 13%}
+:root body img[src*="/ind-logistics"]{object-position:25% 20%}
+:root body img[src*="/ind-energy"]{object-position:55% 11%}
+:root body img[src*="/lab"]{object-position:36% 6%}
+:root body img[src*="/studio"]{object-position:35% 24%}
+:root body img[src*="/academy"]{object-position:60% 46%}
+:root body img[src*="/ai-workforce"]{object-position:60% 3%}
+:root body img[src*="/team-boardroom"]{object-position:50% 45%}
+:root body img[src*="/delivery"]{object-position:60% 55%}
+:root body img[src*="/earth-blue"]{object-position:50% 70%}
+
+/* page headers: the menu bar covers the top edge */
+:root body .p-hero > img[src*="/lab"]{object-position:36% 0}
+:root body .p-hero > img[src*="/team-boardroom"]{object-position:50% 36%}
+
+/* content photos: the frame takes the shape of the picture, so the whole picture shows */
+.scen-media{aspect-ratio:4/5}
+.ucp-media{aspect-ratio:16/9}
+.st-media,.ic-media{aspect-ratio:3/2}
+.gimg{aspect-ratio:1}
+.bd-ph{aspect-ratio:4/3}
+.ls-media,.zmedia{aspect-ratio:auto}
+.ls-media img,.zmedia img{display:block;height:auto}
+.split .media{aspect-ratio:3/4;width:100%;max-width:430px;justify-self:center}
+.afig:not(:has(img[src*="/studio"])){aspect-ratio:auto}
+.afig:not(:has(img[src*="/studio"])) img{display:block;height:auto}
+
+/* article ring: wide photos sit whole at the top of the card, the title below */
+.rr-v img:is([src*="/team-boardroom"],[src*="/ai-workforce"],[src*="/delivery"],[src*="/vision-aerial"]){height:auto;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+
+/* up next: tall photos stand on the right and fade out, wide photos sit whole on phones */
+@media (min-width:821px){
+  .p-hero > img[src*="/lab"]{left:auto;right:0;width:58%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 38%);mask-image:linear-gradient(90deg,transparent,#000 38%)}
+  .un-m img:is([src*="/ind-"],[src*="/lab"],[src*="/studio"],[src*="/academy"]){display:block;width:58%;margin-left:auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 38%);mask-image:linear-gradient(90deg,transparent,#000 38%)}
+}
+@media (max-width:820px){
+  .un-m img:not([src*="/ind-"],[src*="/lab"],[src*="/studio"],[src*="/academy"]){display:block;height:auto;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+}
+
+/* menus taller than the window scroll inside it */
+@media (min-width:821px){.mega-panel{max-height:calc(100vh - var(--header-h,68px));max-height:calc(100dvh - var(--header-h,68px));overflow-y:auto;overscroll-behavior:contain}}
