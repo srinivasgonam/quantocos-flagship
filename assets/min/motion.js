@@ -30,7 +30,7 @@ var t0 = performance.now(); m.classList.add('lit');
 }, '0px 0px -12% 0px');
 });
 F.each('.statement', function (s) { near(s, function () {
-var cv = el('canvas', 'lv'), gl = cv.getContext('webgl', { premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' }); if (!gl) return;
+var cv = el('canvas', 'lv'), gl = cv.getContext('webgl', { premultipliedAlpha: true, antialias: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true }); if (!gl || w.QSOFT(gl)) return;
 function sh(t, src) { var x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); return x; }
 var p = gl.createProgram();
 gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec2 a;varying vec2 u;void main(){u=a*.5+.5;gl_Position=vec4(a,0.,1.);}'));
