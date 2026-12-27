@@ -84,7 +84,7 @@ ASKS = [('Read the brand guidelines', 'Already in scope, so it goes ahead and is
 def gate_play():
     li = ''.join(f'<li data-g="{g}" data-y="{e(y)}" data-n="{e(n)}"><b>{e(t)}</b><span>{e(w)}</span></li>' for t, w, g, y, n in ASKS)
     return _try('Try it', 'The agent asks.<br>You decide.', 'Watch an agent work through a small job. Routine steps go ahead. Sensitive ones stop and wait for you.',
-        f'''<div class="ag" data-agent><ol>{li}</ol><div class="ag-l"><div class="ag-h"><b>Activity log</b><button type="button" class="link-arrow" data-ag-again hidden>Run it again</button></div><ul role="log" aria-live="polite"></ul></div></div>''', 'An illustration of the approval rule, not a recording of a live system.', sid='agent')
+        f'''<div class="ag" data-agent><ol>{li}</ol><div class="ag-l"><div class="ag-h"><b>Activity log</b><button type="button" class="link-arrow" data-ag-again hidden>Run it again</button></div><ul aria-live="polite"></ul></div></div>''', 'An illustration of the approval rule, not a recording of a live system.', sid='agent')
 
 OPTS = ['Freelancer', 'Agency', 'In-house hire', 'GC³ pod']
 NEEDS = [('It is one small job', '3 1 0 1'), ('We need several skills every month', '0 2 1 3'), ('We need a known monthly cost', '1 1 3 3'), ('Someone must be in the business every day', '0 1 3 2'), ('We are buying media at scale', '0 3 1 0'), ('It has to start soon', '3 2 0 2')]
