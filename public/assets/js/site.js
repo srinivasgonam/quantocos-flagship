@@ -14,6 +14,12 @@
     var m = d.createElement('i'); m.setAttribute('aria-hidden', 'true'); m.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:' + Math.round(px) + 'px;pointer-events:none;visibility:hidden'; body.appendChild(m);
     new IntersectionObserver(function (en) { fn(!en[en.length - 1].isIntersecting); }).observe(m);
   };
+  /* true when a 3D canvas would be drawn by the processor and not by a graphics chip */
+  window.QSOFT = function (gl) {
+    var x = gl.getExtension('WEBGL_debug_renderer_info'), n = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    if (!/swiftshader|llvmpipe|softpipe|software|basic render/i.test(n)) return false;
+    x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return true;
+  };
   if (header) window.QS(24, function (past) { header.classList.toggle('scrolled', past); });
 
   /* ---------- Mega menus ---------- */
@@ -556,8 +562,8 @@
   var globe = d.querySelector('img.hero-earth');
   if (globe) (function () {
     var cv = layer('hero-earth fx-globe', 'canvas');
-    var gl = cv.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'low-power' });
-    if (!gl) return;
+    var gl = cv.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true });   /* no graphics chip: the photo stays still */
+    if (!gl || window.QSOFT(gl)) return;
     var VS = '#version 300 es\nin vec2 p;out vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
     /* C and R: planet centre and radius measured from the photo, in units of its width */
     var FS = '#version 300 es\nprecision highp float;in vec2 uv;out vec4 o;uniform sampler2D t;uniform float s,a,h;' +
@@ -584,7 +590,11 @@
     var uS = gl.getUniformLocation(pr, 's'), uA = gl.getUniformLocation(pr, 'a');
     var TURN = 22000, raf = 0, last = 0, time = 0, visible = false, ready = false;
 
+    var late = 0;
     function frame(now) {
+      /* a device that keeps missing frames gets the still photo back */
+      late = Math.max(0, late + (now - last > 42 ? 1 : -.25));
+      if (late > 14) { ready = false; cv.style.transition = 'opacity .8s'; cv.style.opacity = 0; setTimeout(function () { cv.remove(); }, 900); return; }
       time += Math.min(50, now - last); last = now;
       gl.uniform1f(uS, time / TURN + .25); gl.uniform1f(uA, Math.min(1, time / 1800));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -644,7 +654,9 @@
           ph: Math.random() * 6.28, tw: .6 + Math.random() * 1.8, glint: Math.random() < .05 });
       }
     }
+    var late = 0;
     function frame(now) {
+      late = Math.max(0, late + (now - last > 42 ? 1 : -.25)); if (late > 24) return;   /* too slow: the dust settles */
       var k = Math.min(50, now - last) / 16.7, t = now / 1000;
       last = now;
       g.clearRect(0, 0, W, H);
@@ -666,7 +678,7 @@
     }
     function run() {
       cancelAnimationFrame(raf);
-      if (visible && !d.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); }
+      if (visible && !d.hidden && late <= 24) { last = performance.now(); raf = requestAnimationFrame(frame); }
     }
     size();
     var timer;
