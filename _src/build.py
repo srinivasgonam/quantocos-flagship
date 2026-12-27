@@ -37,10 +37,10 @@ def shrink():
     def wr(p, s):
         with open(os.path.join(OUT, 'assets', 'min', p), 'w', encoding='utf-8', newline='') as f:
             f.write(s)
-    css = '\n'.join(rd(f'css/{n}.css') for n in ('site', 'features', 'showcase', 'inner', 'extras', 'scenes', 'motion')).replace('wordmark-solo-xl.png', 'wordmark-solo-xl.webp')
+    css = '\n'.join(rd(f'css/{n}.css') for n in ('site', 'features', 'showcase', 'inner', 'extras', 'scenes', 'motion', 'studio')).replace('wordmark-solo-xl.png', 'wordmark-solo-xl.webp')
     css = re.sub(r'\s+', ' ', re.sub(r'/\*.*?\*/', '', css, flags=re.S))
     wr('app.css', re.sub(r' ?([{};]) ?', r'\1', css).replace(';}', '}').strip())
-    for n in ('boot', 'site', 'features', 'showcase', 'inner', 'extras', 'scenes', 'motion'):
+    for n in ('boot', 'site', 'features', 'showcase', 'inner', 'extras', 'scenes', 'motion', 'studio'):
         js = rd(f'js/{n}.js')
         if n == 'site':
             js = late(js)
@@ -455,6 +455,7 @@ def page(path, title, desc, body, crumbs=None, extra_ld=None, image='hero-ops'):
 <script src="{asset('/assets/min/extras.js')}" defer></script>
 <script src="{asset('/assets/min/scenes.js')}" defer></script>
 <script src="{asset('/assets/min/motion.js')}" defer></script>
+<script src="{asset('/assets/min/studio.js')}" defer></script>
 <script type="application/ld+json">{ld}</script>
 </head>
 <body{body_cls}>
@@ -817,6 +818,7 @@ exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'feat
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'extras.py'), encoding='utf-8').read(), 'extras.py', 'exec'))
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scenes.py'), encoding='utf-8').read(), 'scenes.py', 'exec'))
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'motion.py'), encoding='utf-8').read(), 'motion.py', 'exec'))
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'studio.py'), encoding='utf-8').read(), 'studio.py', 'exec'))
 
 # ---------------------------------------------------------------- build
 def build():

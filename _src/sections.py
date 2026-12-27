@@ -218,7 +218,7 @@ def insights_page(path, crumbs, title, desc, active, arts, lead=None):
     listing = f'<div class="alist">{article_rows(arts)}</div>' if arts else f'<div class="empty rv"><p class="label bare">Coming soon</p><p>Nothing published here yet. New pieces will appear on this page first.</p><a class="link-arrow" href="/insights/">Browse all insights {ARROW}</a></div>'
     body = f'''<section class="mhead s-cream" aria-labelledby="ph"><div class="wrap">{crumbs_html(crumbs)}<p class="label">Insights</p><h1 id="ph" class="h1">{title}</h1><p class="lede">{e(desc)}</p>
         <nav class="filters" aria-label="Insight types">{chips}</nav></div>{story_fan([lead] + [a for a in ARTICLES if a is not lead] if lead else ARTICLES)}</section>
-      <section class="sec s-cream same"><div class="wrap">{lead_html}{listing}</div></section>''' + (reel_block([(f'/insights/{x["slug"]}/', x['title'], f'{x["cat"]}, {x["read"]}', x['img']) for x in ARTICLES], 'Keep reading', 'Across every<br>topic.', 'Swipe or drag to browse every article.', 's-cream') if active != 'all' else '') + cta_band()
+      <section class="sec s-cream same"><div class="wrap">{lead_html}{listing}</div></section>''' + (reel_block([(f'/insights/{x["slug"]}/', x['title'], f'{x["cat"]}, {x["read"]}', x['img']) for x in ARTICLES], 'Keep reading', 'Across every<br>topic.', 'Swipe or drag to browse every article.', 's-cream') if active != 'all' else sphere_block('s-void', 'Beyond the articles', 'See where the<br>thinking is used.', 'Industries, solutions and businesses behind these pieces. Spin it, then open what faces you.')) + cta_band()
     doc_title = 'Insights' if path == '/insights/' else title.replace('<br>', ' ')
     page(path, doc_title, desc, body, crumbs=crumbs, image=(lead or ARTICLES[0])['img'])
 
@@ -287,8 +287,8 @@ def company_index():
       + forms_block()
       + earth_band('From the smallest unit of work to the widest possible reach.')
       + f'<section class="sec s-cream"><div class="wrap"><div class="head-split"><div class="rv"><p class="label">The group</p><h2 class="h2">Four businesses.</h2></div></div>{group_rows()}</div></section>'
-      + values_block() + roadmap_block()
-      + related_rows(links, 's-void', 'Inside the company.', 'Company'))
+      + values_block() + roadmap_block() + sphere_block()
+      + related_rows(links, 's-cream', 'Inside the company.', 'Company'))
     page('/company/', 'Company', 'About Quantocos Holdings: four capability businesses — GC³, Pixerio, QRL Research Labs and CECL Academy — under one standard.', body, crumbs=crumbs, image='earth-blue')
 
 
@@ -393,6 +393,7 @@ def capability_detail(c):
       + f'<section class="sec s-cream" id="approach"><div class="wrap"><div class="head-split"><div class="rv"><p class="label">Approach</p><h2 class="h2">What we do.</h2></div></div><div class="zig" data-zig>{rows}{cap_stage(c["slug"])}</div></div></section>'
       + f'''<section class="sec s-cream same" id="offerings"><div class="wrap"><div class="head-split"><div class="rv"><p class="label">Offerings</p><h2 class="h2">What you can buy.</h2></div></div>
           <ol class="offers">{offers}</ol></div></section>'''
+      + cap_lab(c['slug'])
       + f'<div id="method">{method_timeline(d["method"])}</div>'
       + f'<div id="pods">{pod_strip("s-cream")}</div>'
       + insight_cards(ARTICLES[1:4], 's-cream same', 'Thinking on this.')
@@ -512,7 +513,7 @@ def company_page(c):
     if slug == 'about':
         hero = mhero(crumbs, 'About', 'Owning the standards.<br>Renting the rest.', c['desc'])
         mid = (subnav([('story', 'Story'), ('values', 'Values'), ('roadmap', 'Roadmap'), ('connect', 'Connect')]) + story_timeline()
-               + f'<div id="values">{values_block()}</div><div id="roadmap">{roadmap_block()}</div>' + connect_block('company'))
+               + morph_block() + f'<div id="values">{values_block("s-void same")}</div><div id="roadmap">{roadmap_block()}</div>' + connect_block('company'))
     elif slug == 'careers':
         hero = mhero(crumbs, 'Careers', 'Do the best work<br>of your career.', c['desc'])
         ben = ''.join(f'<div class="ben rv d-{n%4+1}"><span class="num">0{n+1}</span><h3>{e(t)}</h3><p>{e(d)}</p></div>' for n, (t, d) in enumerate(BENEFITS))
