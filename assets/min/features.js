@@ -287,7 +287,7 @@ var hide = 0, past = false;
 function sync() { bar.classList.toggle('show', past && !hide); }
 var io = new IntersectionObserver(function (en) { en.forEach(function (x) { if (x.target.qcIn !== x.isIntersecting) { if (x.isIntersecting) hide++; else if (x.target.qcIn) hide--; x.target.qcIn = x.isIntersecting; } }); sync(); });
 $$('.contact, .footer, .ctax').forEach(function (x) { io.observe(x); });
-w.addEventListener('scroll', function () { var p = w.scrollY > V.h * 0.8; if (p !== past) { past = p; sync(); } }, { passive: true });
+w.QS(V.h * 0.8, function (p) { past = p; sync(); });
 })();
 each('[data-dotfield]', function (cv) {
 var ctx = cv.getContext('2d'), host = cv.parentNode, G = 21, W, H, C, R, ox, oy, vx, vy, raf = 0, vis = false, awake = 0, last = 0, px = null, py = 0, col;

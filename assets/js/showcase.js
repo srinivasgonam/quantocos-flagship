@@ -22,7 +22,7 @@
     now.forEach(function (s) { rects.set(s.el, s.el.getBoundingClientRect()); });
     now.forEach(function (s) { s.paint(); }); rects.clear();
   }
-  function queue() { if (!raf) raf = requestAnimationFrame(tick); }
+  function queue() { if (!raf && scenes.some(function (s) { return s.live && s.on; })) raf = requestAnimationFrame(tick); }
   function scene(el, fits, enter, leave, paint, early) {   /* early: sets heights, so it cannot wait until it is near */
     var s = { el: el, on: false, live: false, stale: true, paint: paint };
     function fit() {

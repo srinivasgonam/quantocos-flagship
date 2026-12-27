@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://relay.quantocos.example; form-action 'self' https://relay.quantocos.example; base-uri 'none'; frame-ancestors 'none'; manifest-src 'self'
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'inline-speculation-rules'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://relay.quantocos.example; form-action 'self' https://relay.quantocos.example; base-uri 'none'; frame-ancestors 'none'; manifest-src 'self'
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

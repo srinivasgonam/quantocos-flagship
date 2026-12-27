@@ -7,9 +7,14 @@
 
   /* ---------- Header state ---------- */
   var header = d.querySelector('.site-header');
-  function onScroll() { if (header) header.classList.toggle('scrolled', window.scrollY > 24); }
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
+  /* QS(px, fn): tells fn when the page has scrolled past a point. An invisible marker does the watching,
+     so nothing has to be measured while the page moves. */
+  window.QS = function (px, fn) {
+    if (!('IntersectionObserver' in window)) { var was = null, chk = function () { var p = window.scrollY > px; if (p !== was) { was = p; fn(p); } }; window.addEventListener('scroll', chk, { passive: true }); chk(); return; }
+    var m = d.createElement('i'); m.setAttribute('aria-hidden', 'true'); m.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:' + Math.round(px) + 'px;pointer-events:none;visibility:hidden'; body.appendChild(m);
+    new IntersectionObserver(function (en) { fn(!en[en.length - 1].isIntersecting); }).observe(m);
+  };
+  if (header) window.QS(24, function (past) { header.classList.toggle('scrolled', past); });
 
   /* ---------- Mega menus ---------- */
   var items = [].slice.call(d.querySelectorAll('.nav-item[data-mega]'));
@@ -281,9 +286,33 @@
     bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0) + ')';
   }
   function queue() { if (!ticking) { ticking = true; requestAnimationFrame(progress); } }
-  window.addEventListener('scroll', queue, { passive: true });
-  window.addEventListener('resize', queue, { passive: true });
-  progress();
+  /* where the browser can tie the bar to the scroll by itself (see .fx-progress in site.css), no script runs */
+  if (!(window.CSS && CSS.supports('animation-timeline', 'scroll()'))) {
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue, { passive: true });
+    progress();
+  }
+
+  /* ---------- Endless animations rest while their section is off screen ---------- */
+  (function () {
+    var secs = all('main section, main .marquee, .un, .footer'), off = new Set(secs), ready = false;
+    if (!d.getAnimations) return;
+    function rest(list) {
+      list.forEach(function (a) {
+        var f = a.effect, t = f && f.target; if (!t || !a.animationName || f.getTiming().iterations !== Infinity) return;
+        var s = t.closest('main section, main .marquee, .un, .footer'); while (s && !off.has(s)) s = s.parentElement && s.parentElement.closest('main section');
+        if (s) t.classList.add('fx-rest');
+      });
+    }
+    var io = new IntersectionObserver(function (en) {
+      en.forEach(function (x) {
+        if (x.isIntersecting) { off.delete(x.target); within(x.target, '.fx-rest').forEach(function (n) { n.classList.remove('fx-rest'); }); }
+        else { off.add(x.target); if (ready) rest(x.target.getAnimations({ subtree: true })); }
+      });
+    }, { rootMargin: '80px 0px' });
+    secs.forEach(function (s) { io.observe(s); });
+    window.addEventListener('load', function () { [1500, 5000].forEach(function (ms) { setTimeout(function () { ready = true; rest(d.getAnimations()); }, ms); }); });
+  })();
 
   /* ---------- Section titles rise word by word ---------- */
   function splitTitle(h) {
@@ -464,16 +493,19 @@
     /* home hero has depth: the Earth shifts with the pointer and trails the scroll */
     var hero = d.querySelector('.hero'), earth = d.querySelector('.hero-earth');
     if (hero && earth) (function () {
-      var mx = 0, my = 0;
+      var mx = 0, my = 0, seen = true, wait = 0, layers = [], tall = 0;
+      new IntersectionObserver(function (en) { seen = en[en.length - 1].isIntersecting; tall = en[en.length - 1].boundingClientRect.height; layers = all('.hero-earth', hero); }).observe(hero);
+      function later() { if (seen && !wait) wait = requestAnimationFrame(place); }
       function place() {
-        var y = Math.min(window.scrollY, hero.offsetHeight);
+        wait = 0; var y = Math.min(window.scrollY, tall || 9999);
+        if (layers.length < 2) layers = all('.hero-earth', hero);
         var t = (mx * -20).toFixed(1) + 'px ' + (my * -10 + y * .09).toFixed(1) + 'px';
-        all('.hero-earth', hero).forEach(function (el) { el.style.translate = t; });
+        layers.forEach(function (el) { el.style.translate = t; });
       }
       hero.addEventListener('pointermove', function (e) {
-        mx = e.clientX / window.innerWidth - .5; my = e.clientY / window.innerHeight - .5; place();
+        mx = e.clientX / window.innerWidth - .5; my = e.clientY / window.innerHeight - .5; later();
       }, { passive: true });
-      window.addEventListener('scroll', function () { if (window.scrollY < hero.offsetHeight) place(); }, { passive: true });
+      window.addEventListener('scroll', later, { passive: true });
     })();
 
     /* buttons lean a few pixels towards the pointer */
@@ -504,15 +536,16 @@
     /* the strip speeds up with the scroll, then settles */
     var track = mq.querySelector('.mq-track'), run = track && track.getAnimations()[0];
     if (!run) return;
-    var lastY = window.scrollY, rate = 1, busy = false;
+    var lastY = -1, rate = 1, busy = false, seen = false;
+    new IntersectionObserver(function (en) { seen = en[en.length - 1].isIntersecting; if (!seen) lastY = -1; }).observe(mq);
     function ease() {
+      var y = window.scrollY; if (seen && lastY >= 0) rate = Math.min(6, rate + Math.abs(y - lastY) / 60); lastY = seen ? y : -1;
       rate += (1 - rate) * .06;
       if (rate < 1.02) { rate = 1; busy = false; } else requestAnimationFrame(ease);
       run.playbackRate = rate;
     }
     window.addEventListener('scroll', function () {
-      rate = Math.min(6, rate + Math.abs(window.scrollY - lastY) / 60); lastY = window.scrollY;
-      if (!busy) { busy = true; requestAnimationFrame(ease); }
+      if (seen && !busy) { busy = true; requestAnimationFrame(ease); }
     }, { passive: true });
   });
 
