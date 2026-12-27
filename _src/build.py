@@ -37,7 +37,7 @@ def shrink():
     def wr(p, s):
         with open(os.path.join(OUT, 'assets', 'min', p), 'w', encoding='utf-8', newline='') as f:
             f.write(s)
-    css = '\n'.join(rd(f'css/{n}.css') for n in ('site', 'features', 'showcase', 'inner', 'extras', 'scenes', 'motion', 'studio')).replace('wordmark-solo-xl.png', 'wordmark-solo-xl.webp')
+    css = '\n'.join(rd(f'css/{n}.css') for n in ('site', 'features', 'showcase', 'inner', 'extras', 'scenes', 'motion', 'studio', 'frames')).replace('wordmark-solo-xl.png', 'wordmark-solo-xl.webp')
     tight = lambda c: re.sub(r' ?([{};]) ?', r'\1', re.sub(r'\s+', ' ', re.sub(r'/\*.*?\*/', '', c, flags=re.S))).replace(';}', '}').strip()
     wr('app.css', tight(css))
     wr('play.css', tight(rd('css/play.css')))   # only on pages that have one of its demos
